@@ -1,0 +1,2518 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Victoria & Lauren South America Tracker</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Animations -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+      :root {
+        --bg: #070a0a;
+        --panel: rgba(245, 240, 232, 0.06);
+        --panel-2: rgba(245, 240, 232, 0.1);
+        --text: #f5f0e8;
+        --muted: rgba(245, 240, 232, 0.75);
+        --muted-2: rgba(245, 240, 232, 0.55);
+        --gold: #d4a017;
+        --jungle: #1a3a2a;
+        --terra: #c0603a;
+        --blue: #2f6fb3;
+        --green: #35a26b;
+        --orange: #d07a2b;
+        /* Country accent colours */
+        --brazil: #2db870;
+        --brazil-rgb: 45, 184, 112;
+        --peru: #e0603a;
+        --peru-rgb: 224, 96, 58;
+        --argentina: #4a9fd4;
+        --argentina-rgb: 74, 159, 212;
+        --sa: #35a26b;
+        --sa-rgb: 53, 162, 107;
+        /* Section accent colours */
+        --clocks-accent: #9575cd;
+        --map-accent: #3b8fcf;
+        --flights-accent: #d07a2b;
+        --accom-accent: #26a896;
+        --stroke: rgba(245, 240, 232, 0.18);
+        --shadow: rgba(0, 0, 0, 0.4);
+        --radius-xl: 22px;
+        --radius-lg: 16px;
+        --radius-md: 12px;
+        --maxw: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background-color: var(--bg);
+        background: radial-gradient(1200px 900px at 20% 10%, rgba(212, 160, 23, 0.18), transparent 55%),
+          radial-gradient(900px 700px at 80% 30%, rgba(192, 96, 58, 0.14), transparent 50%),
+          radial-gradient(900px 700px at 40% 90%, rgba(53, 162, 107, 0.12), transparent 50%),
+          linear-gradient(180deg, #070a0a, #050707);
+        background-attachment: fixed;
+        color: var(--text);
+        font-family: Lato, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        overscroll-behavior-y: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .app {
+        min-height: 100%;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(10px);
+        background: linear-gradient(180deg, rgba(7, 10, 10, 0.85), rgba(7, 10, 10, 0.35));
+        border-bottom: 1px solid var(--stroke);
+      }
+
+      .topbar-inner {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        padding: 12px 18px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        line-height: 1.1;
+      }
+
+      .brand .name {
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        font-size: 15px;
+        color: rgba(245, 240, 232, 0.98);
+      }
+
+      .brand .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .nav a {
+        font-size: 12px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.03);
+        color: rgba(245, 240, 232, 0.92);
+        transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+      }
+
+      .nav a:hover {
+        transform: translateY(-1px);
+        background: rgba(212, 160, 23, 0.08);
+        border-color: rgba(212, 160, 23, 0.45);
+      }
+
+      .section {
+        padding: 28px 18px 6px;
+      }
+
+      .container {
+        max-width: var(--maxw);
+        margin: 0 auto;
+      }
+
+      .hero {
+        padding-top: 22px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      @media (max-width: 920px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .hero-card {
+        border: 1px solid var(--stroke);
+        background: linear-gradient(180deg, rgba(245, 240, 232, 0.07), rgba(245, 240, 232, 0.04));
+        border-radius: var(--radius-xl);
+        padding: 18px 18px 16px;
+        box-shadow: 0 20px 60px var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-card.no-clip {
+        overflow: visible;
+      }
+
+      .hero-card:before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        background: radial-gradient(600px 200px at 15% 10%, rgba(212, 160, 23, 0.18), transparent 60%),
+          radial-gradient(500px 240px at 80% 40%, rgba(53, 162, 107, 0.16), transparent 60%),
+          radial-gradient(460px 220px at 30% 95%, rgba(192, 96, 58, 0.14), transparent 65%);
+        pointer-events: none;
+      }
+
+      .hero-card > * {
+        position: relative;
+      }
+
+      .hero-title {
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+        font-size: clamp(28px, 3.4vw, 44px);
+        line-height: 1.05;
+        margin: 6px 0 10px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+      }
+
+      .flags {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 0 0 10px;
+      }
+
+      .flag-chip {
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.03);
+        font-size: 14px;
+        color: rgba(245, 240, 232, 0.95);
+      }
+
+      .hero-sub {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0 0 12px;
+      }
+
+      .status-wrap {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .status-badge {
+        border: 1px solid rgba(212, 160, 23, 0.35);
+        background: rgba(212, 160, 23, 0.08);
+        border-radius: var(--radius-lg);
+        padding: 14px 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .status-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .status-left .label {
+        font-size: 12px;
+        color: rgba(245, 240, 232, 0.86);
+      }
+
+      .status-left .value {
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+
+      .status-right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .spark {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid rgba(245, 240, 232, 0.2);
+        background: radial-gradient(circle at 30% 20%, rgba(212, 160, 23, 0.22), rgba(245, 240, 232, 0.04) 55%);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 18px 55px rgba(212, 160, 23, 0.12);
+      }
+
+      .spark span {
+        font-size: 22px;
+      }
+
+      .snapshot-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      @media (max-width: 1000px) {
+        .snapshot-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 520px) {
+        .snapshot-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .stat {
+        padding: 14px 14px;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 86px;
+        min-width: 0;
+      }
+
+      .stat .k {
+        font-size: 12px;
+        color: var(--muted-2);
+        letter-spacing: 0.2px;
+      }
+
+      .stat .v {
+        font-weight: 800;
+        font-size: 18px;
+      }
+
+      .stat .s {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .card {
+        border: 1px solid var(--stroke);
+        background: rgba(7, 10, 10, 0.55);
+        border-radius: var(--radius-xl);
+        padding: 16px 16px;
+        box-shadow: 0 20px 60px var(--shadow);
+      }
+
+      .card h2 {
+        margin: 0 0 10px;
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+        letter-spacing: 0.2px;
+        font-size: 22px;
+      }
+
+      .card .hint {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .map-wrap {
+        height: 520px;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        border: 1px solid rgba(245, 240, 232, 0.16);
+        background: rgba(245, 240, 232, 0.03);
+      }
+
+      @media (max-width: 680px) {
+        .map-wrap {
+          height: 460px;
+        }
+      }
+
+      #leafletMap {
+        height: 100%;
+        width: 100%;
+      }
+
+      .map-legend {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .pill {
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(245, 240, 232, 0.035);
+        border: 1px solid rgba(245, 240, 232, 0.14);
+      }
+
+      .timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 24px;
+      }
+
+      .day-card {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(7, 10, 10, 0.35);
+        padding: 14px 14px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .day-card.reveal {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 450ms ease, transform 450ms ease;
+      }
+
+      .day-card.reveal.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .day-card.today {
+        border-color: rgba(212, 160, 23, 0.7);
+        box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.22), 0 28px 85px rgba(212, 160, 23, 0.12);
+      }
+
+      .day-bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .day-left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .day-dot {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(245, 240, 232, 0.2);
+        background: rgba(245, 240, 232, 0.04);
+      }
+
+      .day-dot span {
+        font-size: 17px;
+      }
+
+      .day-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .day-date {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+
+      .day-loc {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .phase-badge {
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 240, 232, 0.18);
+        background: rgba(245, 240, 232, 0.03);
+        white-space: nowrap;
+      }
+
+      .phase-blue {
+        border-color: rgba(47, 111, 179, 0.45);
+        background: rgba(47, 111, 179, 0.12);
+      }
+      .phase-green {
+        border-color: rgba(53, 162, 107, 0.45);
+        background: rgba(53, 162, 107, 0.12);
+      }
+      .phase-orange {
+        border-color: rgba(208, 122, 43, 0.5);
+        background: rgba(208, 122, 43, 0.14);
+      }
+
+      .day-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 860px) {
+        .day-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .subcard {
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(245, 240, 232, 0.12);
+        background: rgba(7, 10, 10, 0.32);
+        padding: 12px 12px;
+      }
+
+      .date-tools {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .date-tools label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .date-tools input[type="date"] {
+        background: rgba(245, 240, 232, 0.04);
+        border: 1px solid rgba(245, 240, 232, 0.18);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 9px 12px;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .date-tools button {
+        background: rgba(245, 240, 232, 0.04);
+        border: 1px solid rgba(245, 240, 232, 0.18);
+        color: rgba(245, 240, 232, 0.92);
+        border-radius: 999px;
+        padding: 9px 12px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+      }
+
+      .date-tools button:hover {
+        transform: translateY(-1px);
+        background: rgba(212, 160, 23, 0.08);
+        border-color: rgba(212, 160, 23, 0.45);
+      }
+
+      .date-tools button:active {
+        transform: translateY(0);
+      }
+
+      .subcard .t {
+        font-size: 12px;
+        color: var(--muted-2);
+        margin-bottom: 6px;
+        letter-spacing: 0.2px;
+      }
+
+      .subcard .c {
+        color: rgba(245, 240, 232, 0.95);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .subcard .muted {
+        color: var(--muted);
+      }
+
+      .map-current-note {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+
+      .section-title h2 {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+        letter-spacing: 0.2px;
+        font-size: 22px;
+      }
+
+      .section-title .right {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .hscroll {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 8px 2px 14px;
+        scroll-snap-type: x proximity;
+      }
+
+      .hscroll::-webkit-scrollbar {
+        height: 10px;
+      }
+
+      .hscroll::-webkit-scrollbar-thumb {
+        background: rgba(245, 240, 232, 0.18);
+        border-radius: 999px;
+      }
+
+      .flight-leg {
+        min-width: 290px;
+        scroll-snap-align: start;
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.04);
+        padding: 14px 14px;
+        position: relative;
+      }
+
+      .flight-leg .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        padding: 8px 10px;
+        border: 1px solid rgba(212, 160, 23, 0.4);
+        background: rgba(212, 160, 23, 0.08);
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .flight-leg .route {
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .flight-leg .muted {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .flight-leg .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        border-top: 1px dashed rgba(245, 240, 232, 0.15);
+        padding-top: 8px;
+      }
+      .kv:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .kv .k {
+        color: var(--muted-2);
+        font-size: 12px;
+      }
+      .kv .v {
+        font-weight: 700;
+        font-size: 12px;
+        text-align: right;
+      }
+
+      .connect {
+        display: flex;
+        align-items: center;
+        min-width: 22px;
+        justify-content: center;
+      }
+
+      .connect:before {
+        content: "";
+        width: 18px;
+        height: 2px;
+        background: rgba(245, 240, 232, 0.25);
+      }
+
+      .accom-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding-bottom: 20px;
+      }
+
+      @media (max-width: 980px) {
+        .accom-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 520px) {
+        .accom-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .accom-card {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.04);
+        padding: 14px 14px;
+        min-height: 210px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .accom-card .city {
+        font-weight: 900;
+        letter-spacing: 0.2px;
+        font-size: 14px;
+      }
+
+      .accom-card .prop {
+        font-weight: 800;
+      }
+
+      .badge {
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(53, 162, 107, 0.45);
+        background: rgba(53, 162, 107, 0.12);
+        width: fit-content;
+      }
+
+      .badge.pending {
+        border-color: rgba(208, 122, 43, 0.5);
+        background: rgba(208, 122, 43, 0.14);
+      }
+
+      .accom-card .muted {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .footer {
+        padding: 24px 18px 60px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      /* ── Section identity ─────────────────────────── */
+
+      /* 4px top border + colour-washed gradient inside the card header */
+      #clocks .card {
+        border-top: 4px solid #9575cd;
+        background-image: linear-gradient(180deg, rgba(149, 117, 205, 0.18) 0%, transparent 60px);
+      }
+      #clocks .card .section-title h2 { color: #ce9eff; }
+
+      #map .card {
+        border-top: 4px solid #3b8fcf;
+        background-image: linear-gradient(180deg, rgba(59, 143, 207, 0.18) 0%, transparent 60px);
+      }
+      #map .card .section-title h2 { color: #7fc8f8; }
+
+      #timeline .card {
+        border-top: 4px solid #d4a017;
+        background-image: linear-gradient(180deg, rgba(212, 160, 23, 0.15) 0%, transparent 60px);
+      }
+      #timeline .card .section-title h2 { color: #f0c040; }
+
+      #flights .card {
+        border-top: 4px solid #d07a2b;
+        background-image: linear-gradient(180deg, rgba(208, 122, 43, 0.18) 0%, transparent 60px);
+      }
+      #flights .card .section-title h2 { color: #f0a060; }
+
+      #accommodation .card {
+        border-top: 4px solid #26a896;
+        background-image: linear-gradient(180deg, rgba(38, 168, 150, 0.18) 0%, transparent 60px);
+      }
+      #accommodation .card .section-title h2 { color: #50dece; }
+
+      /* ── Country legend pills ──────────────────────── */
+      .country-legend {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .country-key {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        white-space: nowrap;
+      }
+
+      .ck-brazil {
+        border-color: rgba(var(--brazil-rgb), 0.7);
+        color: #6ee8a8;
+        background: rgba(var(--brazil-rgb), 0.18);
+      }
+      .ck-peru {
+        border-color: rgba(var(--peru-rgb), 0.7);
+        color: #ffaa88;
+        background: rgba(var(--peru-rgb), 0.18);
+      }
+      .ck-argentina {
+        border-color: rgba(var(--argentina-rgb), 0.7);
+        color: #90d0ff;
+        background: rgba(var(--argentina-rgb), 0.18);
+      }
+
+      /* ── Flag chips (hero) ─────────────────────────── */
+      .flag-chip[data-country="brazil"] {
+        border-color: rgba(var(--brazil-rgb), 0.65);
+        background: rgba(var(--brazil-rgb), 0.18);
+        color: #6ee8a8;
+        font-weight: 700;
+      }
+      .flag-chip[data-country="peru"] {
+        border-color: rgba(var(--peru-rgb), 0.65);
+        background: rgba(var(--peru-rgb), 0.18);
+        color: #ffaa88;
+        font-weight: 700;
+      }
+      .flag-chip[data-country="argentina"] {
+        border-color: rgba(var(--argentina-rgb), 0.65);
+        background: rgba(var(--argentina-rgb), 0.18);
+        color: #90d0ff;
+        font-weight: 700;
+      }
+
+      /* ── Timeline country coding ───────────────────── */
+      .day-card[data-country="brazil"] {
+        background: rgba(var(--brazil-rgb), 0.1);
+        border-color: rgba(var(--brazil-rgb), 0.4);
+        box-shadow: inset 5px 0 20px rgba(var(--brazil-rgb), 0.12);
+      }
+      .day-card[data-country="brazil"]::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: var(--brazil);
+      }
+      .day-card[data-country="brazil"] .day-loc { color: #6ee8a8; }
+      .day-card[data-country="brazil"] .day-dot {
+        border-color: rgba(var(--brazil-rgb), 0.7);
+        background: rgba(var(--brazil-rgb), 0.18);
+      }
+
+      .day-card[data-country="peru"] {
+        background: rgba(var(--peru-rgb), 0.1);
+        border-color: rgba(var(--peru-rgb), 0.4);
+        box-shadow: inset 5px 0 20px rgba(var(--peru-rgb), 0.12);
+      }
+      .day-card[data-country="peru"]::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: var(--peru);
+      }
+      .day-card[data-country="peru"] .day-loc { color: #ffaa88; }
+      .day-card[data-country="peru"] .day-dot {
+        border-color: rgba(var(--peru-rgb), 0.7);
+        background: rgba(var(--peru-rgb), 0.18);
+      }
+
+      .day-card[data-country="argentina"] {
+        background: rgba(var(--argentina-rgb), 0.1);
+        border-color: rgba(var(--argentina-rgb), 0.4);
+        box-shadow: inset 5px 0 20px rgba(var(--argentina-rgb), 0.12);
+      }
+      .day-card[data-country="argentina"]::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 5px;
+        background: var(--argentina);
+      }
+      .day-card[data-country="argentina"] .day-loc { color: #90d0ff; }
+      .day-card[data-country="argentina"] .day-dot {
+        border-color: rgba(var(--argentina-rgb), 0.7);
+        background: rgba(var(--argentina-rgb), 0.18);
+      }
+
+      /* ── Accommodation country coding ──────────────── */
+      .accom-card[data-country="brazil"] {
+        border-color: rgba(var(--brazil-rgb), 0.6);
+        background: rgba(var(--brazil-rgb), 0.13);
+        background-image: linear-gradient(135deg, rgba(var(--brazil-rgb), 0.14) 0%, transparent 55%);
+      }
+      .accom-card[data-country="brazil"] .city { color: #6ee8a8; }
+
+      .accom-card[data-country="peru"] {
+        border-color: rgba(var(--peru-rgb), 0.6);
+        background: rgba(var(--peru-rgb), 0.13);
+        background-image: linear-gradient(135deg, rgba(var(--peru-rgb), 0.14) 0%, transparent 55%);
+      }
+      .accom-card[data-country="peru"] .city { color: #ffaa88; }
+
+      .accom-card[data-country="argentina"] {
+        border-color: rgba(var(--argentina-rgb), 0.6);
+        background: rgba(var(--argentina-rgb), 0.13);
+        background-image: linear-gradient(135deg, rgba(var(--argentina-rgb), 0.14) 0%, transparent 55%);
+      }
+      .accom-card[data-country="argentina"] .city { color: #90d0ff; }
+
+      /* ── Flight leg country coding ─────────────────── */
+      .flight-leg[data-country="brazil"] {
+        border-color: rgba(var(--brazil-rgb), 0.55);
+        background: rgba(var(--brazil-rgb), 0.1);
+      }
+      .flight-leg[data-country="brazil"] .tag {
+        border-color: rgba(var(--brazil-rgb), 0.8);
+        background: rgba(var(--brazil-rgb), 0.22);
+        color: #6ee8a8;
+      }
+      .flight-leg[data-country="peru"] {
+        border-color: rgba(var(--peru-rgb), 0.55);
+        background: rgba(var(--peru-rgb), 0.1);
+      }
+      .flight-leg[data-country="peru"] .tag {
+        border-color: rgba(var(--peru-rgb), 0.8);
+        background: rgba(var(--peru-rgb), 0.22);
+        color: #ffaa88;
+      }
+      .flight-leg[data-country="argentina"] {
+        border-color: rgba(var(--argentina-rgb), 0.55);
+        background: rgba(var(--argentina-rgb), 0.1);
+      }
+      .flight-leg[data-country="argentina"] .tag {
+        border-color: rgba(var(--argentina-rgb), 0.8);
+        background: rgba(var(--argentina-rgb), 0.22);
+        color: #90d0ff;
+      }
+      .flight-leg[data-country="sa"] .tag {
+        border-color: rgba(var(--sa-rgb), 0.7);
+        background: rgba(var(--sa-rgb), 0.18);
+        color: #6ee8a8;
+      }
+
+      /* ── Clock card country colours ────────────────── */
+      .clock-card.country-brazil {
+        border-color: rgba(var(--brazil-rgb), 0.65);
+        background: rgba(var(--brazil-rgb), 0.13);
+      }
+      .clock-card.country-peru {
+        border-color: rgba(var(--peru-rgb), 0.65);
+        background: rgba(var(--peru-rgb), 0.13);
+      }
+      .clock-card.country-argentina {
+        border-color: rgba(var(--argentina-rgb), 0.65);
+        background: rgba(var(--argentina-rgb), 0.13);
+      }
+      .clock-card.home-tz {
+        border-color: rgba(var(--sa-rgb), 0.65);
+        background: rgba(var(--sa-rgb), 0.13);
+      }
+
+      /* ── World Clocks ─────────────────────────────── */
+      .clocks-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding-bottom: 4px;
+      }
+
+      @media (max-width: 900px) {
+        .clocks-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .clock-card {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+        background: rgba(245, 240, 232, 0.04);
+        padding: 16px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 400ms ease, background 400ms ease, box-shadow 400ms ease;
+      }
+
+      .clock-card.active-tz {
+        border-color: rgba(212, 160, 23, 0.85) !important;
+        background: rgba(212, 160, 23, 0.16) !important;
+        box-shadow: 0 0 0 1px rgba(212, 160, 23, 0.3), 0 20px 55px rgba(212, 160, 23, 0.18);
+      }
+
+      .clock-flag {
+        font-size: 20px;
+        line-height: 1;
+        margin-bottom: 3px;
+      }
+
+      .clock-city {
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.2px;
+        line-height: 1.3;
+      }
+
+      .clock-country {
+        font-size: 10px;
+        color: var(--muted-2);
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      .clock-time {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(22px, 2.4vw, 30px);
+        font-weight: 700;
+        letter-spacing: 1px;
+        line-height: 1;
+        margin-top: 10px;
+      }
+
+      .clock-secs {
+        font-size: 0.58em;
+        opacity: 0.6;
+        letter-spacing: 0;
+      }
+
+      .clock-date {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .clock-bottom {
+        margin-top: auto;
+        padding-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .clock-note {
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(245, 240, 232, 0.05);
+        border: 1px solid rgba(245, 240, 232, 0.12);
+        width: fit-content;
+        color: var(--muted);
+      }
+
+      .clock-offset {
+        font-size: 10px;
+        color: var(--muted-2);
+      }
+
+      /* Today pulse for map */
+      .todayIcon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        position: relative;
+      }
+
+      .todayIcon .emoji {
+        font-size: 22px;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+        z-index: 2;
+        position: relative;
+      }
+
+      .todayIcon:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(212, 160, 23, 0.75);
+        background: rgba(212, 160, 23, 0.12);
+        animation: pulseRing 1.3s ease-in-out infinite;
+      }
+
+      @keyframes pulseRing {
+        0% {
+          transform: scale(0.85);
+          opacity: 0.9;
+        }
+        70% {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+      }
+
+      /* Emoji markers */
+      .stopIcon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        position: relative;
+      }
+
+      .stopIcon .emoji {
+        font-size: 20px;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+      }
+
+      .dashRoute {
+        stroke-dasharray: 7 10;
+        animation: dashMove 2.1s linear infinite;
+      }
+
+      @keyframes dashMove {
+        from {
+          stroke-dashoffset: 0;
+        }
+        to {
+          stroke-dashoffset: -68;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="name">South America Adventure Tracker</div>
+            <div class="sub">Victoria & Lauren • April–May 2026</div>
+          </div>
+          <nav class="nav" aria-label="Page sections">
+            <a href="#top">Overview</a>
+            <a href="#clocks">World Clock</a>
+            <a href="#map">Live Map</a>
+            <a href="#timeline">Timeline</a>
+            <a href="#flights">Flights</a>
+            <a href="#accommodation">Accommodation</a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="top" class="section hero">
+        <div class="container">
+          <div class="hero-grid">
+            <section class="hero-card animate__animated animate__fadeInUp" aria-label="Trip hero">
+              <div class="flags" aria-label="Countries visited">
+                <div class="flag-chip" data-country="brazil">🇧🇷 Brazil</div>
+                <div class="flag-chip" data-country="peru">🇵🇪 Peru</div>
+                <div class="flag-chip" data-country="argentina">🇦🇷 Argentina</div>
+              </div>
+
+              <h1 class="hero-title">Victoria &amp; Lauren's South America Adventure</h1>
+
+              <p class="hero-sub">
+                Track where you are on any given day with a timeline, animated route map, and
+                all the key details pulled from your sheet.
+              </p>
+
+              <div class="status-wrap">
+                <div class="status-badge" role="status" aria-live="polite">
+                  <div class="status-left">
+                    <div class="label">Current status</div>
+                    <div class="value" id="tripStatusText">Loading…</div>
+                  </div>
+                  <div class="status-right">
+                    <div class="spark" aria-hidden="true">
+                      <span id="tripStatusIcon">🧭</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <aside class="hero-card no-clip animate__animated animate__fadeInUp" style="animation-delay: 80ms" aria-label="Trip snapshot">
+              <div class="section-title" style="margin-bottom: 8px">
+                <h2>Trip Snapshot</h2>
+                <div class="right" id="dateRangeText">20 Apr 2026 – 08 May 2026</div>
+              </div>
+
+              <div class="snapshot-grid" aria-label="Key trip stats">
+                <div class="stat">
+                  <div class="k">Countries</div>
+                  <div class="v">3</div>
+                  <div class="s">Brazil, Peru, Argentina</div>
+                </div>
+                <div class="stat">
+                  <div class="k">Days</div>
+                  <div class="v">19</div>
+                  <div class="s">From Day 1 to Day 19</div>
+                </div>
+                <div class="stat">
+                  <div class="k">Flights</div>
+                  <div class="v">8</div>
+                  <div class="s">All legs in one view</div>
+                </div>
+                <div class="stat">
+                  <div class="k">Nights</div>
+                  <div class="v">18</div>
+                  <div class="s">Accommodation overview</div>
+                </div>
+                <div class="stat">
+                  <div class="k">Signature</div>
+                  <div class="v">Inca Trail</div>
+                  <div class="s">Day-by-day trekking</div>
+                </div>
+                <div class="stat">
+                  <div class="k">Wild moment</div>
+                  <div class="v">Amazon</div>
+                  <div class="s">Eco-lodge + jungle nights</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <section id="clocks" class="section" aria-label="World clocks">
+        <div class="container">
+          <div class="card">
+            <div class="section-title">
+              <h2>World Clocks</h2>
+              <div class="right" id="clocksLiveLabel">Live · updates every second</div>
+            </div>
+            <div id="clocksGrid" class="clocks-grid" aria-label="Current time in each destination"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="map" class="section" aria-label="Live location map">
+        <div class="container">
+          <div class="card">
+            <div class="section-title">
+              <h2>Live Location Map</h2>
+              <div class="date-tools" aria-label="Date filter">
+                <label for="datePicker">Jump to date</label>
+                <button type="button" id="prevDayBtn" aria-label="Previous day">←</button>
+                <input type="date" id="datePicker" />
+                <button type="button" id="nextDayBtn" aria-label="Next day">→</button>
+              </div>
+            </div>
+
+            <div class="map-wrap">
+              <div id="leafletMap"></div>
+            </div>
+
+            <div class="map-legend" aria-label="Map legend">
+              <div class="pill">Click markers for details</div>
+              <div class="pill">Dashed route is the journey</div>
+              <div class="pill">Today pulses on the route</div>
+            </div>
+
+            <div class="map-current-note" id="mapCurrentNote"></div>
+            <div class="map-current-note" id="dateJumpNote"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="timeline" class="section" aria-label="Day-by-day timeline">
+        <div class="container">
+          <div class="card">
+            <div class="section-title">
+              <h2>Day-by-Day Timeline</h2>
+              <div class="country-legend">
+                <span class="country-key ck-brazil">🇧🇷 Brazil</span>
+                <span class="country-key ck-peru">🇵🇪 Peru</span>
+                <span class="country-key ck-argentina">🇦🇷 Argentina</span>
+              </div>
+            </div>
+            <div id="timelineCards" class="timeline"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="flights" class="section" aria-label="Flights timeline">
+        <div class="container">
+          <div class="card">
+            <div class="section-title">
+              <h2>Flights</h2>
+              <div class="country-legend">
+                <span class="country-key ck-brazil">🇧🇷 Brazil</span>
+                <span class="country-key ck-peru">🇵🇪 Peru</span>
+                <span class="country-key ck-argentina">🇦🇷 Argentina</span>
+              </div>
+            </div>
+            <div id="flightsHScroll" class="hscroll" aria-label="Horizontal flight legs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="accommodation" class="section" aria-label="Accommodation overview">
+        <div class="container">
+          <div class="card">
+            <div class="section-title">
+              <h2>Accommodation</h2>
+              <div class="country-legend">
+                <span class="country-key ck-brazil">🇧🇷 Brazil</span>
+                <span class="country-key ck-peru">🇵🇪 Peru</span>
+                <span class="country-key ck-argentina">🇦🇷 Argentina</span>
+              </div>
+            </div>
+            <div id="accomGrid" class="accom-grid" aria-label="Accommodation cards"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer container">
+        Built as a single-page, shareable tracker. Map tiles and fonts load from CDNs.
+      </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      // -----------------------------
+      // Trip data (from the Excel)
+      // -----------------------------
+      const TRIP = {
+        startDate: "2026-04-20",
+        endDate: "2026-05-08",
+        countries: [
+          { code: "BR", flag: "🇧🇷", name: "Brazil" },
+          { code: "PE", flag: "🇵🇪", name: "Peru" },
+          { code: "AR", flag: "🇦🇷", name: "Argentina" },
+        ],
+        stops: [
+          { id: "cape_town", emoji: "🗺️", label: "Cape Town", lat: -33.9249, lng: 18.4241 },
+          { id: "johannesburg", emoji: "🛫", label: "Johannesburg", lat: -26.2041, lng: 28.0473 },
+          { id: "sao_paulo", emoji: "🌆", label: "São Paulo", lat: -23.5558, lng: -46.6396 },
+          { id: "rio", emoji: "🏖️", label: "Rio de Janeiro", lat: -22.9068, lng: -43.1729 },
+          { id: "lima", emoji: "🌙", label: "Lima", lat: -12.0464, lng: -77.0428 },
+          { id: "cusco", emoji: "🏔️", label: "Cusco", lat: -13.5319, lng: -71.9675 },
+          { id: "sacred_valley", emoji: "🌄", label: "Sacred Valley (Ollantaytambo)", lat: -13.2698, lng: -72.2624 },
+          { id: "inca_trail", emoji: "🥾", label: "Inca Trail", lat: -13.1649, lng: -72.545 },
+          { id: "machu_picchu", emoji: "✨", label: "Machu Picchu", lat: -13.1631, lng: -72.545 },
+          { id: "amazon", emoji: "🌿", label: "Amazon (Puerto Maldonado)", lat: -12.598, lng: -69.1833 },
+          { id: "buenos_aires", emoji: "💃", label: "Buenos Aires", lat: -34.6037, lng: -58.3816 },
+        ],
+        routePoints: [
+          "cape_town",
+          "johannesburg",
+          "sao_paulo",
+          "rio",
+          "lima",
+          "cusco",
+          "sacred_valley",
+          "inca_trail",
+          "machu_picchu",
+          "amazon",
+          "lima",
+          "buenos_aires",
+          "johannesburg",
+          "cape_town",
+        ],
+        days: [
+          {
+            date: "2026-04-20",
+            dayNumber: 1,
+            stopId: "rio",
+            locationLabel: "RIO DE JANEIRO 🇧🇷",
+            includedActivities: "Arrive evening. Check in Windsor Excelsior Copacabana",
+            optionalActivities: "Explore Copacabana beach strip. Lapa neighbourhood",
+            mealsIncluded: "Own",
+            accommodation: "Windsor Excelsior Copacabana",
+            status: "FREE",
+            notesAction: "Early flight – arrive ~evening after SAO transit",
+          },
+          {
+            date: "2026-04-21",
+            dayNumber: 2,
+            stopId: "rio",
+            locationLabel: "RIO DE JANEIRO 🇧🇷",
+            includedActivities: "—",
+            optionalActivities: "Christ the Redeemer, Sugarloaf Mountain, Santa Teresa tram, Selarón Steps, Botanical Garden",
+            mealsIncluded: "Own",
+            accommodation: "Windsor Excelsior Copacabana",
+            status: "FREE",
+            notesAction: "🔴 Add sights from Itinerary tab suggestions",
+          },
+          {
+            date: "2026-04-22",
+            dayNumber: 3,
+            stopId: "rio",
+            locationLabel: "RIO DE JANEIRO 🇧🇷",
+            includedActivities: "—",
+            optionalActivities: "Tijuca National Forest, Ipanema, Museum of Tomorrow, Day trip options",
+            mealsIncluded: "Own",
+            accommodation: "Windsor Excelsior Copacabana",
+            status: "FREE",
+            notesAction: "🔴 Add sights – see suggestions",
+          },
+          {
+            date: "2026-04-23",
+            dayNumber: 4,
+            stopId: "lima",
+            locationLabel: "RIO → LIMA 🇵🇪",
+            includedActivities: "Intrepid Day 1: Lima welcome meeting 2pm + guided walking tour historical centre",
+            optionalActivities: "Gold Museum (PEN35), Pachacamac Tour (USD37), Lima Bites & Sights food tour",
+            mealsIncluded: "None incl.",
+            accommodation: "Arawi Miraflores Express (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "⚠️ EARLY FLIGHT 06:05! Airport by ~03:30",
+          },
+          {
+            date: "2026-04-24",
+            dayNumber: 5,
+            stopId: "cusco",
+            locationLabel: "LIMA → CUSCO 🇵🇪",
+            includedActivities: "Intrepid Day 2: Fly Lima→Cusco. Orientation walk: Qoricancha, San Pedro Mkt, main square",
+            optionalActivities: "Cathedral (PEN40), Pre-Colombian Museum, Cusco Cooking Class (USD70), Pisco Making (USD35)",
+            mealsIncluded: "None incl.",
+            accommodation: "Hotel Cusco (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "Trek briefing tonight at Casa Intrepid",
+          },
+          {
+            date: "2026-04-25",
+            dayNumber: 6,
+            stopId: "sacred_valley",
+            locationLabel: "SACRED VALLEY 🇵🇪",
+            includedActivities: "Intrepid Day 3: Sacred Valley drive, community lunch, AMA Restaurant social enterprise",
+            optionalActivities: "Ollantaytambo archaeological site (PEN70)",
+            mealsIncluded: "B, L",
+            accommodation: "Hotel Ollantaytambo (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "~4hr drive",
+          },
+          {
+            date: "2026-04-26",
+            dayNumber: 7,
+            stopId: "inca_trail",
+            locationLabel: "INCA TRAIL – Day 1 🇵🇪",
+            includedActivities: "Intrepid Day 4: Inca Trail begins (82km marker). Llactapata, Veronica Peak views. Camp 3100m",
+            optionalActivities: "—",
+            mealsIncluded: "B, L, D",
+            accommodation: "Camping – tent provided",
+            status: "INTREPID ✅",
+            notesAction: "5kg duffle limit. Porters carry gear.",
+          },
+          {
+            date: "2026-04-27",
+            dayNumber: 8,
+            stopId: "inca_trail",
+            locationLabel: "INCA TRAIL – Day 2 🇵🇪",
+            includedActivities:
+              "Intrepid Day 5: 'Dead Woman's Pass' – highest point 4200m. Descent Pacaymayo Valley 3650m",
+            optionalActivities: "—",
+            mealsIncluded: "B, L, D",
+            accommodation: "Camping",
+            status: "INTREPID ✅",
+            notesAction: "Most challenging day! Start early.",
+          },
+          {
+            date: "2026-04-28",
+            dayNumber: 9,
+            stopId: "inca_trail",
+            locationLabel: "INCA TRAIL – Day 3 🇵🇪",
+            includedActivities:
+              "Intrepid Day 6: Runkuracay Pass 3980m, Sayacmarca ruins, Phuyupatamarca ruins, Winay Wayna camp",
+            optionalActivities: "—",
+            mealsIncluded: "B, L, D",
+            accommodation: "Camping",
+            status: "INTREPID ✅",
+            notesAction: "Longest day ~10hrs / 15km",
+          },
+          {
+            date: "2026-04-29",
+            dayNumber: 10,
+            stopId: "machu_picchu",
+            locationLabel: "MACHU PICCHU → CUSCO 🇵🇪",
+            includedActivities:
+              "Intrepid Day 7: Pre-dawn start 4am. Sun Gate arrival ~7:30am. Guided Machu Picchu tour. Train back Cusco",
+            optionalActivities: "—",
+            mealsIncluded: "B",
+            accommodation: "Hotel Cusco (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "🌟 THE BIG DAY! Passport required at Machu Picchu",
+          },
+          {
+            date: "2026-04-30",
+            dayNumber: 11,
+            stopId: "cusco",
+            locationLabel: "CUSCO 🇵🇪",
+            includedActivities: "Intrepid Day 8: Free day in Cusco. Recover from trek!",
+            optionalActivities:
+              "Rainbow Mtn (USD105), Via Ferrata (USD95), Humantay Lake (USD130), Mountain Biking (USD170), Cooking class (USD70)",
+            mealsIncluded: "B",
+            accommodation: "Hotel Cusco (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "Buy Boleto Turistico if visiting museums",
+          },
+          {
+            date: "2026-05-01",
+            dayNumber: 12,
+            stopId: "amazon",
+            locationLabel: "CUSCO → AMAZON 🇵🇪",
+            includedActivities:
+              "Intrepid Day 9: Fly Cusco→Puerto Maldonado. Canoe into Madre de Dios jungle. Eco-lodge",
+            optionalActivities: "—",
+            mealsIncluded: "B, L, D",
+            accommodation: "Eco-Lodge (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "Pack small duffle for 2 nights only",
+          },
+          {
+            date: "2026-05-02",
+            dayNumber: 13,
+            stopId: "amazon",
+            locationLabel: "AMAZON JUNGLE 🇵🇪",
+            includedActivities:
+              "Intrepid Day 10: Half-day jungle trek with local guides. Night walk (caimans, jaguars!)",
+            optionalActivities: "—",
+            mealsIncluded: "B, L, D",
+            accommodation: "Eco-Lodge (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "Macaws, monkeys, capybaras!",
+          },
+          {
+            date: "2026-05-03",
+            dayNumber: 14,
+            stopId: "lima",
+            locationLabel: "AMAZON → LIMA 🇵🇪",
+            includedActivities:
+              "Intrepid Day 11: Fly Puerto Maldonado → Lima. Free afternoon.",
+            optionalActivities: "Souvenir shopping Miraflores, Larco Mar mall, Barranco area",
+            mealsIncluded: "B",
+            accommodation: "Arawi Miraflores (Intrepid)",
+            status: "INTREPID ✅",
+            notesAction: "",
+          },
+          {
+            date: "2026-05-04",
+            dayNumber: 15,
+            stopId: "buenos_aires",
+            locationLabel: "LIMA DEPARTURE → BA 🇦🇷",
+            includedActivities: "Intrepid Day 12: Free after breakfast. Tour ends.",
+            optionalActivities: "Larcomar cliff mall, Miraflores boardwalk, Huaca Pucllana ruins",
+            mealsIncluded: "B",
+            accommodation: "Hotel Konke, Buenos Aires",
+            status: "INTREPID/FREE",
+            notesAction: "⚠️ Flight Lima→BA departs 23:55! Full free day in Lima",
+          },
+          {
+            date: "2026-05-05",
+            dayNumber: 16,
+            stopId: "buenos_aires",
+            locationLabel: "BUENOS AIRES 🇦🇷",
+            includedActivities: "Arrive 06:20 from Lima. Check in Konke Hotel.",
+            optionalActivities: "San Telmo Market, La Boca / Caminito, Puerto Madero waterfront",
+            mealsIncluded: "Own",
+            accommodation: "Konke Buenos Aires Hotel",
+            status: "FREE",
+            notesAction: "🔴 Full free day – see BA suggestions",
+          },
+          {
+            date: "2026-05-06",
+            dayNumber: 17,
+            stopId: "buenos_aires",
+            locationLabel: "BUENOS AIRES 🇦🇷",
+            includedActivities: "—",
+            optionalActivities: "Recoleta Cemetery, MALBA museum, Palermo parks & restaurants, Tango show",
+            mealsIncluded: "Own",
+            accommodation: "Konke Buenos Aires Hotel",
+            status: "FREE",
+            notesAction: "🔴 Full free day – see BA suggestions",
+          },
+          {
+            date: "2026-05-07",
+            dayNumber: 18,
+            stopId: "sao_paulo",
+            locationLabel: "BUENOS AIRES → HOME 🇿🇦",
+            includedActivities: "Depart Buenos Aires J. Newbery 11:50",
+            optionalActivities: "Morning: last stroll, café, souvenir shopping",
+            mealsIncluded: "Own",
+            accommodation: "In transit",
+            status: "FREE",
+            notesAction: "⚠️ Flight from AEROPARQUE (city airport) – not Ezeiza!",
+          },
+          {
+            date: "2026-05-08",
+            dayNumber: 19,
+            stopId: "cape_town",
+            locationLabel: "JOHANNESBURG → CAPE TOWN",
+            includedActivities: "SA319: JNB 09:25 → CPT 11:40. HOME! 🎉",
+            optionalActivities: "—",
+            mealsIncluded: "Own",
+            accommodation: "Home",
+            status: "FREE",
+            notesAction: "Arrive Cape Town 11:40",
+          },
+        ],
+        flights: [
+          {
+            date: "2026-04-20",
+            flight: "SA222",
+            airline: "South African Airways",
+            from: "Johannesburg OR Tambo (T-B)",
+            to: "São Paulo Guarulhos (T-3)",
+            dep: "09:50",
+            arr: "15:25",
+            class: "Economy (G)",
+            seats: "50H",
+            bookingRef: "95W47A",
+            baggage: "2PC checked (23kg ea)",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-04-20",
+            flight: "LA3874",
+            airline: "LATAM Airlines",
+            from: "São Paulo Guarulhos (T-2)",
+            to: "Rio de Janeiro Galeão (T-2)",
+            dep: "17:45",
+            arr: "18:45",
+            class: "Economy",
+            seats: "TBA",
+            bookingRef: "95W47A",
+            baggage: "2PC checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-04-23",
+            flight: "LA3791",
+            airline: "LATAM Brasil",
+            from: "Rio de Janeiro Galeão",
+            to: "Brasília",
+            dep: "06:05",
+            arr: "07:55",
+            class: "Economy Full",
+            seats: "12F / 12E",
+            bookingRef: "JORLSQ",
+            baggage: "1x23kg checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-04-23",
+            flight: "LA2403",
+            airline: "LATAM Peru",
+            from: "Brasília",
+            to: "Lima J. Chávez",
+            dep: "09:00",
+            arr: "11:50",
+            class: "Economy Full",
+            seats: "15E / 15F",
+            bookingRef: "JORLSQ",
+            baggage: "1x23kg checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-05-03",
+            flight: "LA2465",
+            airline: "LATAM Peru",
+            from: "Lima J. Chávez",
+            to: "Buenos Aires Ezeiza",
+            dep: "23:55",
+            arr: "06:20+1",
+            class: "Economy Full",
+            seats: "11F / 11E",
+            bookingRef: "GAOTUA",
+            baggage: "1x23kg checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-05-07",
+            flight: "G37681",
+            airline: "GOL Linhas Aéreas",
+            from: "Buenos Aires J. Newbery",
+            to: "São Paulo Guarulhos (T-2)",
+            dep: "11:50",
+            arr: "14:50",
+            class: "Economy",
+            seats: "TBA",
+            bookingRef: "95W47A",
+            baggage: "2PC checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-05-07",
+            flight: "SA223",
+            airline: "South African Airways",
+            from: "São Paulo Guarulhos (T-3)",
+            to: "Johannesburg OR Tambo (T-A)",
+            dep: "17:05",
+            arr: "07:05+1",
+            class: "Economy (G)",
+            seats: "50H",
+            bookingRef: "95W47A",
+            baggage: "2PC checked",
+            status: "CONFIRMED ✅",
+          },
+          {
+            date: "2026-05-08",
+            flight: "SA319",
+            airline: "South African Airways",
+            from: "Johannesburg OR Tambo (T-B)",
+            to: "Cape Town",
+            dep: "09:25",
+            arr: "11:40",
+            class: "Economy (G)",
+            seats: "TBA",
+            bookingRef: "95W47A",
+            baggage: "2PC checked",
+            status: "CONFIRMED ✅",
+          },
+        ],
+        accommodation: [
+          {
+            city: "Rio de Janeiro 🇧🇷",
+            property: "Windsor Excelsior Copacabana",
+            checkIn: "2026-04-20",
+            checkOut: "2026-04-23",
+            nights: "3.0",
+            cost: "=2596.738*3.2",
+            paidBy: "Lauren",
+            status: "PAID ✅",
+            address: "Av. Atlântica, 1800 - Copacabana, Rio de Janeiro - RJ, 22021-001, Brazil",
+            notes: "Copacabana beachfront",
+          },
+          {
+            city: "Lima 🇵🇪 (Intrepid)",
+            property: "Arawi Miraflores Express Hotel",
+            checkIn: "2026-04-23",
+            checkOut: "2026-04-24",
+            nights: "1.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Intrepid joining point – Bolivar St 464",
+          },
+          {
+            city: "Cusco 🇵🇪 (Intrepid)",
+            property: "Hotel (Intrepid arranged)",
+            checkIn: "2026-04-24",
+            checkOut: "2026-04-27",
+            nights: "3.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Orientation + pre-trek night",
+          },
+          {
+            city: "Inca Trail (Intrepid)",
+            property: "Camping – tents provided",
+            checkIn: "2026-04-27",
+            checkOut: "2026-04-30",
+            nights: "3.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Twin-share tents + mats. Bring sleeping bag!",
+          },
+          {
+            city: "Cusco 🇵🇪 (Intrepid)",
+            property: "Hotel (Intrepid arranged)",
+            checkIn: "2026-04-30",
+            checkOut: "2026-05-01",
+            nights: "1.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Post-trek recovery day",
+          },
+          {
+            city: "Amazon – Madre de Dios (Intrepid)",
+            property: "Eco-Lodge (jungle)",
+            checkIn: "2026-05-01",
+            checkOut: "2026-05-03",
+            nights: "2.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Thatched-roof lodge, twin share",
+          },
+          {
+            city: "Lima 🇵🇪 (Intrepid)",
+            property: "Arawi Miraflores Express Hotel",
+            checkIn: "2026-05-03",
+            checkOut: "2026-05-04",
+            nights: "1.0",
+            cost: "Included in tour",
+            paidBy: "Tour incl.",
+            status: "PAID ✅",
+            address: "",
+            notes: "Final night of Intrepid tour",
+          },
+          {
+            city: "Buenos Aires 🇦🇷",
+            property: "Konke Buenos Aires Hotel",
+            checkIn: "2026-05-04",
+            checkOut: "2026-05-07",
+            nights: "3.0",
+            cost: "5547.0",
+            paidBy: "Vicky",
+            status: "PAID ✅",
+            address: "Av. Corrientes 4320, C1195AAP, C1195 Cdad. Autónoma de Buenos Aires, Argentina",
+            notes: "",
+          },
+        ],
+      };
+
+      // -----------------------------
+      // Helpers
+      // -----------------------------
+      function parseYmd(ymd) {
+        const [y, m, d] = ymd.split("-").map((n) => Number(n));
+        // Local date math: treat the date at noon to avoid DST edge cases.
+        return new Date(y, m - 1, d, 12, 0, 0, 0);
+      }
+
+      function formatPrettyDate(ymd) {
+        const dt = parseYmd(ymd);
+        return dt.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short" });
+      }
+
+      function daysBetween(start, end) {
+        const ms = end.getTime() - start.getTime();
+        return Math.floor(ms / (24 * 60 * 60 * 1000));
+      }
+
+      function getPhase(day) {
+        // Matches the plan's color-coded phase feel.
+        // Pre-tour: Day 1-3
+        if (day.dayNumber <= 3) return { label: "Pre-tour", cls: "phase-blue" };
+        // Intrepid: Day 4-15
+        if (day.dayNumber >= 4 && day.dayNumber <= 15) return { label: "Intrepid", cls: "phase-green" };
+        // Post-tour: Day 16-19
+        return { label: "Post-tour", cls: "phase-orange" };
+      }
+
+      function getStopById(id) {
+        return TRIP.stops.find((s) => s.id === id);
+      }
+
+      function getCountryFromStopId(stopId) {
+        const map = {
+          rio: "brazil", sao_paulo: "brazil",
+          lima: "peru", cusco: "peru", sacred_valley: "peru",
+          inca_trail: "peru", machu_picchu: "peru", amazon: "peru",
+          buenos_aires: "argentina",
+          cape_town: "sa", johannesburg: "sa",
+        };
+        return map[stopId] || null;
+      }
+
+      function getFlightCountry(flight) {
+        const dest = (flight.to || "").toLowerCase();
+        if (dest.includes("rio") || dest.includes("guarulhos") || dest.includes("galeão") || dest.includes("brasília") || dest.includes("brasilia")) return "brazil";
+        if (dest.includes("lima") || dest.includes("maldonado") || dest.includes("cusco")) return "peru";
+        if (dest.includes("buenos") || dest.includes("ezeiza") || dest.includes("newbery")) return "argentina";
+        if (dest.includes("johannesburg") || dest.includes("tambo") || dest.includes("cape town")) return "sa";
+        return null;
+      }
+
+      function getAccomCountry(accom) {
+        const city = (accom.city || "").toLowerCase();
+        if (city.includes("rio") || city.includes("são paulo") || city.includes("sao paulo")) return "brazil";
+        if (city.includes("lima") || city.includes("cusco") || city.includes("amazon") || city.includes("inca") || city.includes("madre")) return "peru";
+        if (city.includes("buenos")) return "argentina";
+        return null;
+      }
+
+      function getCurrentDayIndex(today) {
+        const start = parseYmd(TRIP.startDate);
+        const end = parseYmd(TRIP.endDate);
+        if (today < start) return { state: "pre", dayIndex: 0 };
+        if (today > end) return { state: "post", dayIndex: TRIP.days.length - 1 };
+
+        const idx = TRIP.days.findIndex((d) => parseYmd(d.date).toDateString() === today.toDateString());
+        return { state: "during", dayIndex: idx >= 0 ? idx : 0 };
+      }
+
+      function getCountdownParts(target) {
+        const now = new Date();
+        const diffMs = target.getTime() - now.getTime();
+        const total = Math.max(0, diffMs);
+        const days = Math.floor(total / (24 * 60 * 60 * 1000));
+        const hours = Math.floor((total % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+        const mins = Math.floor((total % (60 * 60 * 1000)) / (60 * 1000));
+        return { days, hours, mins };
+      }
+
+      function setText(elId, text) {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = text;
+      }
+
+      // -----------------------------
+      // Renderers
+      // -----------------------------
+      function renderTimeline() {
+        const container = document.getElementById("timelineCards");
+        container.innerHTML = "";
+
+        for (const day of TRIP.days) {
+          const phase = getPhase(day);
+          const stop = getStopById(day.stopId);
+          const dotEmoji = (stop && stop.emoji) || "📍";
+
+          const card = document.createElement("article");
+          card.className = "day-card reveal";
+          card.dataset.dayDate = day.date;
+          card.dataset.stopId = day.stopId;
+          const dayCountry = getCountryFromStopId(day.stopId);
+          if (dayCountry) card.dataset.country = dayCountry;
+
+          const notes = day.notesAction ? day.notesAction : "—";
+          const inc = day.includedActivities || "—";
+          const opt = day.optionalActivities || "—";
+
+          card.innerHTML = `
+            <div class="day-bar">
+              <div class="day-left">
+                <div class="day-dot" aria-hidden="true"><span>${dotEmoji}</span></div>
+                <div class="day-meta">
+                  <div class="day-date">${formatPrettyDate(day.date)} · Day ${day.dayNumber}</div>
+                  <div class="day-loc">${day.locationLabel}</div>
+                </div>
+              </div>
+              <div class="phase-badge ${phase.cls}">${phase.label}</div>
+            </div>
+
+            <div class="day-grid">
+              <div class="subcard">
+                <div class="t">Included Activities</div>
+                <div class="c">${inc}</div>
+                <div style="height:10px"></div>
+                <div class="t">Optional / Extras</div>
+                <div class="c muted">${opt}</div>
+              </div>
+              <div class="subcard">
+                <div class="t">Meals Included</div>
+                <div class="c">${day.mealsIncluded}</div>
+                <div style="height:10px"></div>
+                <div class="t">Accommodation</div>
+                <div class="c">${day.accommodation}</div>
+                <div style="height:10px"></div>
+                <div class="t">Status</div>
+                <div class="c muted">${day.status}</div>
+                <div style="height:10px"></div>
+                <div class="t">Notes / Action</div>
+                <div class="c">${notes}</div>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(card);
+        }
+
+        // Scroll-reveal animation for timeline cards.
+        const obs = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("in");
+                obs.unobserve(e.target);
+              }
+            }
+          },
+          { threshold: 0.18 }
+        );
+
+        for (const el of container.querySelectorAll(".day-card.reveal")) {
+          obs.observe(el);
+        }
+      }
+
+      function renderFlights() {
+        const container = document.getElementById("flightsHScroll");
+        container.innerHTML = "";
+
+        TRIP.flights.forEach((f, i) => {
+          if (i > 0) {
+            const sep = document.createElement("div");
+            sep.className = "connect";
+            sep.setAttribute("aria-hidden", "true");
+            container.appendChild(sep);
+          }
+
+          const leg = document.createElement("section");
+          leg.className = "flight-leg";
+          const flightCountry = getFlightCountry(f);
+          if (flightCountry) leg.dataset.country = flightCountry;
+
+          leg.innerHTML = `
+            <div class="tag">✈️ ${f.flight} · ${formatPrettyDate(f.date)}</div>
+            <div class="route">${f.from} → ${f.to}</div>
+            <div class="muted">${f.airline} · ${f.class}</div>
+            <div class="grid">
+              <div class="kv"><div class="k">Dep → Arr</div><div class="v">${f.dep} → ${f.arr}</div></div>
+              <div class="kv"><div class="k">Booking Ref</div><div class="v">${f.bookingRef}</div></div>
+              <div class="kv"><div class="k">Seats</div><div class="v">${f.seats}</div></div>
+              <div class="kv"><div class="k">Baggage</div><div class="v">${f.baggage}</div></div>
+              <div class="kv"><div class="k">Status</div><div class="v">${f.status}</div></div>
+            </div>
+          `;
+
+          container.appendChild(leg);
+        });
+      }
+
+      function renderAccommodation() {
+        const container = document.getElementById("accomGrid");
+        container.innerHTML = "";
+
+        TRIP.accommodation.forEach((a) => {
+          const card = document.createElement("article");
+          card.className = "accom-card";
+          const accomCountry = getAccomCountry(a);
+          if (accomCountry) card.dataset.country = accomCountry;
+          const pending = String(a.status || "").toLowerCase().includes("not");
+          const badgeCls = pending ? "badge pending" : "badge";
+
+          card.innerHTML = `
+            <div class="city">${a.city}</div>
+            <div class="prop">${a.property}</div>
+            <div class="${badgeCls}">${a.status || "—"}</div>
+            <div class="muted">
+              <div><strong>Check-in:</strong> ${formatPrettyDate(a.checkIn)}</div>
+              <div><strong>Check-out:</strong> ${formatPrettyDate(a.checkOut)}</div>
+              <div><strong>Nights:</strong> ${a.nights}</div>
+              <div style="margin-top:8px"><strong>Notes:</strong> ${a.notes || "—"}</div>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // -----------------------------
+      // "Today" logic + hero status
+      // -----------------------------
+      function updateTripStatus() {
+        const today = new Date();
+        const start = parseYmd(TRIP.startDate);
+        const end = parseYmd(TRIP.endDate);
+        const noonToday = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0, 0);
+
+        const idx = getCurrentDayIndex(noonToday);
+        let statusText = "";
+        let statusIcon = "🧭";
+        let currentStopId = null;
+
+        if (idx.state === "pre") {
+          const parts = getCountdownParts(start);
+          statusIcon = "⏳";
+          statusText = `Departing in ${parts.days}d ${parts.hours}h`;
+          currentStopId = TRIP.days[0].stopId;
+        } else if (idx.state === "during") {
+          const day = TRIP.days[idx.dayIndex] || TRIP.days[0];
+          const stop = getStopById(day.stopId);
+          statusIcon = "🗓️";
+          statusText = `Day ${day.dayNumber} of ${TRIP.days.length} · Currently in ${stop ? stop.label : day.locationLabel}`;
+          currentStopId = day.stopId;
+        } else {
+          statusIcon = "🎉";
+          statusText = "Trip complete! Reliving the memories";
+          currentStopId = TRIP.days[TRIP.days.length - 1].stopId;
+        }
+
+        setText("tripStatusText", statusText);
+        setText("tripStatusIcon", statusIcon);
+
+        return {
+          state: idx.state,
+          dayIndex: idx.dayIndex,
+          currentStopId,
+        };
+      }
+
+      function highlightTodayOnTimeline(todayStopId, idx) {
+        const cards = document.querySelectorAll(".day-card");
+        for (const c of cards) {
+          c.classList.remove("today");
+        }
+
+        if (idx.state === "during") {
+          const day = TRIP.days[idx.dayIndex] || TRIP.days[0];
+          const match = document.querySelector(`.day-card[data-day-date="${day.date}"]`);
+          if (match) {
+            match.classList.add("today");
+            match.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        } else {
+          // Pre or post: softly highlight the closest end of the timeline.
+          const day = idx.state === "pre" ? TRIP.days[0] : TRIP.days[TRIP.days.length - 1];
+          const match = document.querySelector(`.day-card[data-day-date="${day.date}"]`);
+          if (match) {
+            match.classList.add("today");
+          }
+        }
+      }
+
+      // -----------------------------
+      // Map: Leaflet markers + route
+      // -----------------------------
+      function initMap(currentStopId) {
+        const mapEl = document.getElementById("leafletMap");
+        const map = L.map(mapEl, { zoomControl: true });
+        window.__tripMap = map;
+
+        // Center roughly over Brazil/Peru/Argentina region.
+        map.setView([-15.7, -65.5], 3.3);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+
+        const stopMarkers = new Map();
+        window.__stopMarkers = stopMarkers;
+
+        for (const stop of TRIP.stops) {
+          const isToday = stop.id === currentStopId;
+          const iconHtml = isToday
+            ? `<div class="todayIcon"><div class="emoji">${stop.emoji}</div></div>`
+            : `<div class="stopIcon"><div class="emoji">${stop.emoji}</div></div>`;
+
+          const icon = L.divIcon({
+            className: "",
+            html: iconHtml,
+            iconSize: [38, 38],
+            iconAnchor: [19, 19],
+          });
+
+          const marker = L.marker([stop.lat, stop.lng], { icon });
+          const popupHtml = `
+            <div style="min-width:160px">
+              <div style="font-weight:900; margin-bottom:4px">${stop.emoji} ${stop.label}</div>
+              <div style="color:rgba(0,0,0,0.7); font-size:12px; line-height:1.45">
+                ${getStopPopupBlurb(stop.id)}
+              </div>
+            </div>
+          `;
+          marker.bindPopup(popupHtml);
+          marker.addTo(map);
+          stopMarkers.set(stop.id, marker);
+        }
+
+        // Route polyline (dashed + animated dash offset).
+        const points = TRIP.routePoints.map((id) => {
+          const s = getStopById(id);
+          return [s.lat, s.lng];
+        });
+
+        const route = L.polyline(points, {
+          color: "rgba(212, 160, 23, 0.65)",
+          weight: 3,
+          fill: false,
+          dashArray: "7 10",
+          opacity: 0.95,
+        }).addTo(map);
+
+        // Apply dashed motion animation after DOM path exists.
+        setTimeout(() => {
+          try {
+            const el = route.getElement();
+            if (el) el.classList.add("dashRoute");
+          } catch (_) {}
+        }, 250);
+
+        // Fit bounds to stops.
+        const allLatLngs = TRIP.stops.map((s) => [s.lat, s.lng]);
+        const bounds = L.latLngBounds(allLatLngs);
+        map.fitBounds(bounds.pad(0.2));
+
+        // In case Leaflet needs a size invalidation after first paint.
+        setTimeout(() => map.invalidateSize(), 250);
+
+        const todayStop = getStopById(currentStopId);
+        document.getElementById("mapCurrentNote").textContent = todayStop
+          ? `Today pulses on the map: ${todayStop.emoji} ${todayStop.label}.`
+          : "";
+      }
+
+      function getStopPopupBlurb(stopId) {
+        const dayMatches = TRIP.days.filter((d) => d.stopId === stopId);
+        if (!dayMatches.length) return "In transit during the journey.";
+
+        const dates = dayMatches.map((d) => formatPrettyDate(d.date)).slice(0, 6);
+        const dateText = dates.join(", ");
+        const titles = dayMatches.map((d) => `Day ${d.dayNumber}`).slice(0, 4).join(", ");
+
+        return `Appears on: ${dateText}${dayMatches.length > dates.length ? "…" : ""}<br/>Included in: ${titles}`;
+      }
+
+      // -----------------------------
+      // World Clocks
+      // -----------------------------
+      const CLOCKS = [
+        {
+          id: "sa",
+          flag: "🇿🇦",
+          city: "Cape Town",
+          country: "South Africa",
+          tz: "Africa/Johannesburg",
+          note: "Home · your family",
+          isHome: true,
+        },
+        {
+          id: "brazil",
+          flag: "🇧🇷",
+          city: "Rio de Janeiro",
+          country: "Brazil",
+          tz: "America/Sao_Paulo",
+          note: "Days 1–3",
+        },
+        {
+          id: "peru",
+          flag: "🇵🇪",
+          city: "Lima · Cusco · Amazon",
+          country: "Peru",
+          tz: "America/Lima",
+          note: "Days 4–14",
+        },
+        {
+          id: "argentina",
+          flag: "🇦🇷",
+          city: "Buenos Aires",
+          country: "Argentina",
+          tz: "America/Argentina/Buenos_Aires",
+          note: "Days 15–17",
+        },
+      ];
+
+      const STOP_CLOCK_MAP = {
+        cape_town: "sa",
+        johannesburg: "sa",
+        sao_paulo: "brazil",
+        rio: "brazil",
+        lima: "peru",
+        cusco: "peru",
+        sacred_valley: "peru",
+        inca_trail: "peru",
+        machu_picchu: "peru",
+        amazon: "peru",
+        buenos_aires: "argentina",
+      };
+
+      function getTzOffsetMinutes(tz, date) {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        })
+          .formatToParts(date)
+          .reduce((acc, p) => {
+            if (p.type !== "literal") acc[p.type] = parseInt(p.value, 10);
+            return acc;
+          }, {});
+        const tzMs = Date.UTC(
+          parts.year,
+          parts.month - 1,
+          parts.day,
+          parts.hour % 24,
+          parts.minute,
+          parts.second
+        );
+        return (tzMs - date.getTime()) / 60000;
+      }
+
+      function renderClocks() {
+        const grid = document.getElementById("clocksGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        for (const c of CLOCKS) {
+          const card = document.createElement("div");
+          const countryCls = c.isHome ? "home-tz" : "country-" + c.id;
+          card.className = "clock-card " + countryCls;
+          card.id = "clock-" + c.id;
+          card.innerHTML = `
+            <div class="clock-flag">${c.flag}</div>
+            <div class="clock-city">${c.city}</div>
+            <div class="clock-country">${c.country}</div>
+            <div class="clock-time">
+              <span id="clockHM-${c.id}">--:--</span><span class="clock-secs" id="clockS-${c.id}">:--</span>
+            </div>
+            <div class="clock-date" id="clockDate-${c.id}"></div>
+            <div class="clock-bottom">
+              <div class="clock-note">${c.note}</div>
+              <div class="clock-offset" id="clockOffset-${c.id}"></div>
+            </div>
+          `;
+          grid.appendChild(card);
+        }
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const saOffsetMins = getTzOffsetMinutes("Africa/Johannesburg", now);
+
+        for (const c of CLOCKS) {
+          const hmEl = document.getElementById("clockHM-" + c.id);
+          const sEl = document.getElementById("clockS-" + c.id);
+          const dateEl = document.getElementById("clockDate-" + c.id);
+          const offsetEl = document.getElementById("clockOffset-" + c.id);
+          if (!hmEl) continue;
+
+          const hmStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: c.tz,
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).format(now);
+
+          const secStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: c.tz,
+            second: "2-digit",
+            hour12: false,
+          }).format(now);
+
+          const dateStr = new Intl.DateTimeFormat("en-GB", {
+            timeZone: c.tz,
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+          }).format(now);
+
+          hmEl.textContent = hmStr;
+          if (sEl) sEl.textContent = ":" + secStr.padStart(2, "0");
+          if (dateEl) dateEl.textContent = dateStr;
+
+          if (offsetEl) {
+            if (c.isHome) {
+              offsetEl.textContent = "Your family are here";
+            } else {
+              const tzOffsetMins = getTzOffsetMinutes(c.tz, now);
+              const diffMins = Math.round(tzOffsetMins - saOffsetMins);
+              const sign = diffMins >= 0 ? "+" : "−";
+              const absMins = Math.abs(diffMins);
+              const h = Math.floor(absMins / 60);
+              const m = absMins % 60;
+              const diffStr = m > 0 ? `${h}h ${m}m` : `${h}h`;
+              offsetEl.textContent = `${sign}${diffStr} vs Cape Town`;
+            }
+          }
+        }
+      }
+
+      function highlightActiveClock(stopId) {
+        const clockId = STOP_CLOCK_MAP[stopId];
+        for (const c of CLOCKS) {
+          const card = document.getElementById("clock-" + c.id);
+          if (card) {
+            card.classList.toggle("active-tz", c.id === clockId && !c.isHome);
+          }
+        }
+      }
+
+      // -----------------------------
+      // Boot
+      // -----------------------------
+      function boot() {
+        // Render sections first.
+        renderTimeline();
+        renderFlights();
+        renderAccommodation();
+
+        // World clocks.
+        renderClocks();
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        // Today logic.
+        const tripState = updateTripStatus();
+        highlightTodayOnTimeline(tripState.currentStopId, tripState);
+        highlightActiveClock(tripState.currentStopId);
+
+        // Map needs Leaflet to be ready.
+        // Delay a beat so #map has height.
+        setTimeout(() => {
+          initMap(tripState.currentStopId);
+          setupDatePicker(tripState);
+        }, 50);
+      }
+
+      boot();
+
+      // -----------------------------
+      // Date filter: sync map + timeline
+      // -----------------------------
+      function clampDateToTrip(ymd) {
+        const d = parseYmd(ymd);
+        const start = parseYmd(TRIP.startDate);
+        const end = parseYmd(TRIP.endDate);
+        if (d < start) return TRIP.startDate;
+        if (d > end) return TRIP.endDate;
+        return ymd;
+      }
+
+      function getDayByDate(ymd) {
+        return TRIP.days.find((d) => d.date === ymd) || null;
+      }
+
+      function focusDay(ymd, { updatePicker = true } = {}) {
+        const safe = clampDateToTrip(ymd);
+        const day = getDayByDate(safe);
+        if (!day) return;
+
+        if (updatePicker) {
+          const picker = document.getElementById("datePicker");
+          if (picker) picker.value = safe;
+        }
+
+        // Timeline: highlight + scroll.
+        const cards = document.querySelectorAll(".day-card");
+        for (const c of cards) c.classList.remove("today");
+        const match = document.querySelector(`.day-card[data-day-date="${day.date}"]`);
+        if (match) {
+          match.classList.add("today");
+          match.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        // Map: zoom to stop + open popup.
+        const stop = getStopById(day.stopId);
+        const map = window.__tripMap;
+        const markers = window.__stopMarkers;
+        if (map && markers && stop) {
+          map.setView([stop.lat, stop.lng], Math.max(map.getZoom(), 6), { animate: true });
+          const m = markers.get(stop.id);
+          if (m) m.openPopup();
+        }
+
+        const note = document.getElementById("dateJumpNote");
+        if (note && stop) {
+          note.textContent = `Jumped to ${formatPrettyDate(day.date)} (Day ${day.dayNumber}) · ${stop.emoji} ${stop.label}.`;
+        }
+
+        // Update URL for shareability.
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("date", safe);
+          window.history.replaceState({}, "", url.toString());
+        } catch (_) {}
+      }
+
+      function setupDatePicker(tripState) {
+        const picker = document.getElementById("datePicker");
+        const prevBtn = document.getElementById("prevDayBtn");
+        const nextBtn = document.getElementById("nextDayBtn");
+
+        if (!picker || !prevBtn || !nextBtn) return;
+
+        picker.min = TRIP.startDate;
+        picker.max = TRIP.endDate;
+
+        // Initial value: query param > today's in-trip day > start date.
+        let initial = TRIP.startDate;
+        try {
+          const url = new URL(window.location.href);
+          const qp = url.searchParams.get("date");
+          if (qp) initial = clampDateToTrip(qp);
+          else if (tripState && tripState.state === "during") initial = TRIP.days[tripState.dayIndex].date;
+        } catch (_) {}
+
+        picker.value = initial;
+        focusDay(initial, { updatePicker: false });
+
+        picker.addEventListener("change", () => {
+          if (!picker.value) return;
+          focusDay(picker.value, { updatePicker: false });
+        });
+
+        function step(delta) {
+          const current = picker.value || TRIP.startDate;
+          const dt = parseYmd(current);
+          dt.setDate(dt.getDate() + delta);
+          const next = clampDateToTrip(
+            `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`
+          );
+          focusDay(next, { updatePicker: true });
+        }
+
+        prevBtn.addEventListener("click", () => step(-1));
+        nextBtn.addEventListener("click", () => step(1));
+      }
+    </script>
+  </body>
+</html>
